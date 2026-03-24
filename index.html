@@ -422,7 +422,15 @@
 'use strict';
 
 // ─── Config ──────────────────────────────────────────────
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${AXIOM_CONFIG.geminiKey}`;
+// Key sources (priority order):
+//  1. config.js (local dev, gitignored)
+//  2. __GEMINI_KEY__ placeholder replaced by GitHub Actions at deploy time
+const _K = (typeof AXIOM_CONFIG !== 'undefined' && AXIOM_CONFIG.geminiKey)
+  ? AXIOM_CONFIG.geminiKey
+  : '__GEMINI_KEY__';
+const GEMINI_URL = (_K && _K !== '__GEMINI_KEY__')
+  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${_K}`
+  : null;
 
 // ─── State ───────────────────────────────────────────────
 let entries      = [];
@@ -458,7 +466,7 @@ function fmtDate(iso) {
 // ─── Gemini: auto-generate name ───────────────────────────
 async function generateName(entryId) {
   const entry = entries.find(e => e.id === entryId);
-  if (!entry || entry.nameEdited) return;
+  if (!entry || entry.nameEdited || !GEMINI_URL) return;
   try {
     const res = await fetch(GEMINI_URL, {
       method: 'POST',
