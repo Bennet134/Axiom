@@ -1,0 +1,24 @@
+{
+  "name": "Axiom",
+  "short_name": "Axiom",
+  "description": "Dein persönlicher Denkraum",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F3ED",
+  "theme_color": "#F7F3ED",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
