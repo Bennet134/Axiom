@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Axiom">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
+  <script src="config.js"></script>
   <title>Axiom</title>
   <style>
     *, *::before, *::after {
@@ -305,80 +306,6 @@
     }
     .delete-btn:active { background: rgba(255,59,48,0.07); }
 
-    /* ─── API Key button ─── */
-    .key-btn {
-      position: relative;
-      background: none; border: none; cursor: pointer;
-      color: var(--text-3); padding: 6px; border-radius: 8px;
-      display: flex; align-items: center;
-      transition: color 0.15s, background 0.15s;
-      flex-shrink: 0;
-    }
-    .key-btn:active { background: rgba(0,0,0,0.06); }
-    .key-btn.has-key { color: var(--text-2); }
-    .key-dot {
-      position: absolute; top: 4px; right: 4px;
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #34C759; display: none;
-      box-shadow: 0 0 0 1.5px var(--bg);
-    }
-    .key-btn.has-key .key-dot { display: block; }
-
-    /* ─── Key sheet (slides up) ─── */
-    #sheet-key {
-      position: fixed; inset: 0; z-index: 50;
-      display: flex; align-items: flex-end;
-      background: rgba(0,0,0,0);
-      pointer-events: none;
-      transition: background 0.28s ease;
-    }
-    #sheet-key.open {
-      background: rgba(0,0,0,0.32);
-      pointer-events: auto;
-    }
-    .sheet-card {
-      width: 100%; background: var(--surface);
-      border-radius: 20px 20px 0 0;
-      padding: 20px 24px calc(var(--safe-bottom) + 28px);
-      transform: translateY(100%);
-      transition: transform 0.38s var(--easing);
-      box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
-    }
-    #sheet-key.open .sheet-card { transform: translateY(0); }
-
-    .sheet-title {
-      font-size: 17px; font-weight: 700; margin-bottom: 6px;
-    }
-    .sheet-sub {
-      font-size: 14px; color: var(--text-2); line-height: 1.5; margin-bottom: 18px;
-    }
-    .key-input-wrap {
-      display: flex; gap: 10px; align-items: center; margin-bottom: 10px;
-    }
-    #key-input {
-      flex: 1; background: var(--bg); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 11px 14px;
-      font-family: inherit; font-size: 15px; color: var(--text-1);
-      outline: none; font-variant-numeric: tabular-nums;
-      transition: border-color 0.15s;
-    }
-    #key-input:focus { border-color: var(--text-3); }
-    #key-input::placeholder { color: var(--text-3); }
-    .save-key-btn {
-      background: var(--text-1); color: #fff; border: none;
-      border-radius: 12px; padding: 11px 18px;
-      font-family: inherit; font-size: 15px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-      transition: transform 0.12s, opacity 0.12s;
-    }
-    .save-key-btn:active { transform: scale(0.94); }
-    .clear-key-btn {
-      background: none; border: none; font-family: inherit;
-      font-size: 14px; color: #FF3B30; cursor: pointer;
-      padding: 4px 0; display: none;
-    }
-    .clear-key-btn.visible { display: block; }
-
     /* ─── Animations ─── */
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(-10px) scale(0.97); }
@@ -407,19 +334,10 @@
             <circle cx="12" cy="12" r="1"   fill="white"/>
           </svg>
         </div>
-        <div style="flex:1">
+        <div>
           <h1 class="app-title">Axiom</h1>
           <p class="entry-count" id="entry-count"></p>
         </div>
-        <button class="key-btn" id="btn-api-key" title="API-Key eingeben">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M10.5 10.5L16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="13" y1="13" x2="13" y2="15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="15" y1="14" x2="15" y2="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-          <span class="key-dot" id="key-dot"></span>
-        </button>
       </div>
       <!-- Tabs left-aligned with logo (same left edge = 0 extra padding) -->
       <div class="tabs-scroll">
@@ -489,18 +407,6 @@
 
 </div>
 
-<!-- ══════════════════ API KEY SHEET ══════════════════ -->
-<div id="sheet-key">
-  <div class="sheet-card">
-    <div class="sheet-title">Gemini API-Key</div>
-    <div class="sheet-sub">Dein Key wird nur lokal gespeichert und nie übertragen. Hol dir einen kostenlosen Key unter aistudio.google.com.</div>
-    <div class="key-input-wrap">
-      <input id="key-input" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
-      <button class="save-key-btn" id="btn-save-key">Speichern</button>
-    </div>
-    <button class="clear-key-btn" id="btn-clear-key">Key entfernen</button>
-  </div>
-</div>
 
 <div id="fab-wrap">
   <button class="fab" id="btn-new">
@@ -516,9 +422,7 @@
 'use strict';
 
 // ─── Config ──────────────────────────────────────────────
-const GEMINI_URL = key =>
-  `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
-function getKey() { return localStorage.getItem('axiom_gemini_key') || ''; }
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${AXIOM_CONFIG.geminiKey}`;
 
 // ─── State ───────────────────────────────────────────────
 let entries      = [];
@@ -555,10 +459,8 @@ function fmtDate(iso) {
 async function generateName(entryId) {
   const entry = entries.find(e => e.id === entryId);
   if (!entry || entry.nameEdited) return;
-  const key = getKey();
-  if (!key) return;
   try {
-    const res = await fetch(GEMINI_URL(key), {
+    const res = await fetch(GEMINI_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -787,52 +689,9 @@ async function backfillNames() {
   }
 }
 
-// ─── API Key Sheet ───────────────────────────────────────
-function updateKeyUI() {
-  const has = !!getKey();
-  document.getElementById('btn-api-key').classList.toggle('has-key', has);
-  document.getElementById('btn-clear-key').classList.toggle('visible', has);
-  document.getElementById('key-input').value = has ? '••••••••••••••••••••' : '';
-}
-
-function openKeySheet() {
-  const sheet = document.getElementById('sheet-key');
-  sheet.classList.add('open');
-  if (!getKey()) {
-    document.getElementById('key-input').value = '';
-    setTimeout(() => document.getElementById('key-input').focus(), 350);
-  }
-}
-function closeKeySheet() {
-  document.getElementById('sheet-key').classList.remove('open');
-  document.getElementById('key-input').blur();
-}
-
-document.getElementById('btn-api-key').addEventListener('click', openKeySheet);
-document.getElementById('sheet-key').addEventListener('click', e => {
-  if (e.target === document.getElementById('sheet-key')) closeKeySheet();
-});
-document.getElementById('btn-save-key').addEventListener('click', () => {
-  const val = document.getElementById('key-input').value.trim();
-  if (val && !val.startsWith('•')) {
-    localStorage.setItem('axiom_gemini_key', val);
-    updateKeyUI();
-    closeKeySheet();
-    backfillNames();
-  } else {
-    closeKeySheet();
-  }
-});
-document.getElementById('btn-clear-key').addEventListener('click', () => {
-  localStorage.removeItem('axiom_gemini_key');
-  updateKeyUI();
-  closeKeySheet();
-});
-
 // ─── Init ────────────────────────────────────────────────
 load();
 renderMain();
-updateKeyUI();
 backfillNames();
 </script>
 </body>
