@@ -490,8 +490,26 @@ async function generateName(entryId) {
         el.textContent = name;
         el.classList.remove('loading');
       }
+    } else {
+      entry.nameFailed = true;
+      persist();
+      renderMain();
+      if (openId === entryId) {
+        const el = document.getElementById('detail-name');
+        el.textContent = '';
+        el.classList.remove('loading');
+      }
     }
-  } catch(_) {}
+  } catch(_) {
+    entry.nameFailed = true;
+    persist();
+    renderMain();
+    if (openId === entryId) {
+      const el = document.getElementById('detail-name');
+      el.textContent = '';
+      el.classList.remove('loading');
+    }
+  }
 }
 
 // ─── Render Main ─────────────────────────────────────────
@@ -524,7 +542,9 @@ function renderMain(newId) {
     const tagHtml = e.tag ? `<span class="tag tag-${e.tag}">${TAG_LABELS[e.tag]}</span>` : '';
     const nameHtml = e.name
       ? `<div class="card-name">${esc(e.name)}</div>`
-      : `<div class="card-name loading"><span class="spinner"></span>Benennung …</div>`;
+      : (GEMINI_URL && !e.nameFailed)
+        ? `<div class="card-name loading"><span class="spinner"></span>Benennung …</div>`
+        : '';
     return `
       <div class="card${e.id === newId ? ' new' : ''}" data-id="${e.id}">
         ${nameHtml}
@@ -570,9 +590,12 @@ function showDetail(id) {
   if (e.name) {
     nameEl.textContent = e.name;
     nameEl.classList.remove('loading');
-  } else {
+  } else if (GEMINI_URL && !e.nameFailed) {
     nameEl.textContent = 'Benennung …';
     nameEl.classList.add('loading');
+  } else {
+    nameEl.textContent = '';
+    nameEl.classList.remove('loading');
   }
 
   // Tag & timestamp
@@ -690,7 +713,7 @@ if ('serviceWorker' in navigator) {
 
 // ─── Backfill missing names for old entries ──────────────
 async function backfillNames() {
-  const needsName = entries.filter(e => !e.name && !e.nameEdited);
+  const needsName = entries.filter(e => !e.name && !e.nameEdited && !e.nameFailed);
   for (const e of needsName) {
     await generateName(e.id);
     await new Promise(r => setTimeout(r, 300)); // gentle rate limit
